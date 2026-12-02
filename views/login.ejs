@@ -16,18 +16,24 @@
         <form action="/login" method="post">
 
             <div class="loginInfoBox">
-                <div class="usernameBox">
-                    <label for="username-input">Username</label>
-                    <input id="username-input" name="username">
-                </div>
 
-                <div class="passwordBox">
-                    <label for="password-input">Password</label>
-                    <input id="password-input" name="password">
-                </div>
+    <% if (typeof error !== 'undefined' && error) { %>
+        <p class="text-danger"><%= error %></p>
+    <% } %>
 
-                <button>Login</button>
-            </div>
+    <div class="usernameBox">
+        <label for="username-input">Username</label>
+        <input id="username-input" name="username" required>
+    </div>
+
+    <div class="passwordBox">
+        <label for="password-input">Password</label>
+        <input type="password" id="password-input" name="password" required>
+    </div>
+
+    <button type="submit">Login</button>
+
+</div>
 
         </form>
 

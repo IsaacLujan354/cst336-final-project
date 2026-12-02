@@ -16,18 +16,29 @@
         <form action="/createUser" method="post">
 
             <div class="userInfoBox">
-                <div class="usernameBox">
-                    <label for="username-input">Username</label>
-                    <input id="username-input" name="username">
-                </div>
 
-                <div class="passwordBox">
-                    <label for="password-input">Password</label>
-                    <input id="password-input" name="password">
-                </div>
+    <% if (typeof error !== 'undefined' && error) { %>
+        <p class="text-danger"><%= error %></p>
+    <% } %>
 
-                <button>Create User</button>
-            </div>
+    <div class="usernameBox">
+        <label for="username-input">Username</label>
+        <input id="username-input" name="username" required>
+    </div>
+
+    <div class="passwordBox">
+        <label for="password-input">Password</label>
+        <input type="password" id="password-input" name="password" required>
+    </div>
+
+    <div class="passwordBox">
+        <label for="confirm-password-input">Confirm Password</label>
+        <input type="password" id="confirm-password-input" name="confirmPassword" required>
+    </div>
+
+    <button type="submit">Create User</button>
+
+</div>
 
         </form>
 
