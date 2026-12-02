@@ -56,9 +56,12 @@ app.use(session({
 // HOME PAGE
 
 app.get('/', isUserAuthenticated, (req, res) => {
-    res.render('home.ejs');
+   res.render('home.ejs', {
+        username: req.session.username
+    });
 });
-// LOGIN
+
+// Login routes
 
 app.get('/login', (req, res) => {
     res.render('login.ejs');
@@ -118,8 +121,7 @@ app.post('/login', async (req, res) => {
     }
 });
 
-
-// ACCOUNT REGISTRATION
+// New user routes
 
 app.get('/newUser', (req, res) => {
     res.render('newUser.ejs');
@@ -171,6 +173,9 @@ app.post('/createUser', async (req, res) => {
 
         res.redirect('/login');
 
+
+
+// Recipe routes
     } catch (err) {
 
         // Check for duplicate usernames
@@ -208,6 +213,10 @@ app.get('/recipeList', isUserAuthenticated, async (req, res) => {
 
         res.status(500).send('Unable to retrieve database recipes');
     }
+});
+
+app.get('/newRecipe', isUserAuthenticated, (req, res) => {
+    res.render('newRecipe.ejs');
 });
 
 

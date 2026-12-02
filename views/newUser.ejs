@@ -1,32 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create User</title>
-</head>
-<body>
-    <h1>Create User</h1>
+    <title>Document</title>
 
-    <% if (typeof error !== 'undefined') { %>
-        <p style="color: red;"><%= error %></p>
+    <%- include('partials/includes.ejs') %>
+</head>
+
+<body>
+    <div class="main">
+
+        <h1>Create User</h1>
+        <form action="/createUser" method="post">
+
+            <div class="userInfoBox">
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <p class="text-danger"><%= error %></p>
     <% } %>
 
-    <form action="/createUser" method="post">
+    <div class="usernameBox">
         <label for="username-input">Username</label>
         <input id="username-input" name="username" required>
-        <br/>
+    </div>
+
+    <div class="passwordBox">
         <label for="password-input">Password</label>
         <input type="password" id="password-input" name="password" required>
-        <br/>
+    </div>
 
-        <label for="confirm-password">Confirm Password</label>
-        <input type="password" id="confirm-password" name="confirmPassword" required>
-        <br/>
+    <div class="passwordBox">
+        <label for="confirm-password-input">Confirm Password</label>
+        <input type="password" id="confirm-password-input" name="confirmPassword" required>
+    </div>
 
-        <button>Create User</button>
-    </form>
-    
-    <a href="/login">Back to Login</a>
+    <button type="submit">Create User</button>
+
+</div>
+
+        </form>
+
+    </div>
 </body>
+
 </html>

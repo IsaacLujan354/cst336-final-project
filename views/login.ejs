@@ -1,24 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+
+    <%- include('partials/includes.ejs') %>
 </head>
+
 <body>
-    <h1>Login</h1>
-    <% if (typeof error !== 'undefined') { %>
-    <p style="color: red;"><%= error %></p>
+    <div class="main">
+
+        <h1>Login</h1>
+        <form action="/login" method="post">
+
+            <div class="loginInfoBox">
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <p class="text-danger"><%= error %></p>
     <% } %>
-    <form action="/login" method="post">
+
+    <div class="usernameBox">
         <label for="username-input">Username</label>
         <input id="username-input" name="username" required>
-        <br/>
+    </div>
+
+    <div class="passwordBox">
         <label for="password-input">Password</label>
         <input type="password" id="password-input" name="password" required>
+    </div>
 
-        <button>Login</button>
-        
-    </form>
+    <button type="submit">Login</button>
+
+</div>
+
+        </form>
+
+    </div>
 </body>
+
 </html>
