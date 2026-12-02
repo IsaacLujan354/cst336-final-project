@@ -10,14 +10,16 @@
 </head>
 
 <body>
-    <header>
+    <nav>
         <%- include('partials/navbar.ejs') %>
+    </nav>
+
+    <header>
+        <h1>[username] Favorites:</h1>
     </header>
 
-    <div class="main">
-
+    <main>
         <div class="filters">
-            <h1>[username] Favorites:</h1>
 
             <label for="nameFilter">Search by Name:</label>
             <input type="text" id="nameFilter">
@@ -61,7 +63,12 @@
         </div>
 
 
-    </div>
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
+
 </body>
 
 </html>

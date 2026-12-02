@@ -10,13 +10,15 @@
 </head>
 
 <body>
-    <header>
+    <nav>
         <%- include('partials/navbar.ejs') %>
-    </header>
+    </nav>
 
-    <div class="main">
+    <main>
 
-        <h1>Post A Recipe</h1>
+        <header>
+            <h1>Post A Recipe</h1>
+        </header>
 
         <div id="recipeInput">
 
@@ -58,7 +60,7 @@
                         <p>Measurement:</p>
                         <input class="measurement" name="measurement">
                     </div>
-                    
+
                 </div>
 
                 <!-- Button will add another ingredientAndMeasurement div -->
@@ -66,7 +68,11 @@
             </div>
         </div>
 
-    </div>
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
 
 </body>
 

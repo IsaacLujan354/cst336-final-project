@@ -10,14 +10,16 @@
 </head>
 
 <body>
-    <header>
+    <nav>
         <%- include('partials/navbar.ejs') %>
-    </header>
+    </nav>
 
-    <div class="main">
+    <main>
 
         <!-- loop through the recipes and print them out -->
-        <h1 id="recipeList">Recipe List:</h1>
+        <header>
+            <h1 id="recipeList">Recipe List:</h1>
+        </header>
 
         <% for (let recipe of recipes) { %>
             <div class="recipeSummary">
@@ -27,9 +29,14 @@
 
                 <div id="imagePlaceholder">Image will go here</div>
             </div>
-        <% } %>
+            <% } %>
 
-    </div>
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
+
 </body>
 
 </html>

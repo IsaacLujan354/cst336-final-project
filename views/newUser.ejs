@@ -10,39 +10,46 @@
 </head>
 
 <body>
-    <div class="main">
+    <main>
 
         <h1>Create User</h1>
         <form action="/createUser" method="post">
 
             <div class="userInfoBox">
 
-    <% if (typeof error !== 'undefined' && error) { %>
-        <p class="text-danger"><%= error %></p>
-    <% } %>
+                <% if (typeof error !=='undefined' && error) { %>
+                    <p class="text-danger">
+                        <%= error %>
+                    </p>
+                    <% } %>
 
-    <div class="usernameBox">
-        <label for="username-input">Username</label>
-        <input id="username-input" name="username" required>
-    </div>
+                        <div class="usernameBox">
+                            <label for="username-input">Username</label>
+                            <input id="username-input" name="username" required>
+                        </div>
 
-    <div class="passwordBox">
-        <label for="password-input">Password</label>
-        <input type="password" id="password-input" name="password" required>
-    </div>
+                        <div class="passwordBox">
+                            <label for="password-input">Password</label>
+                            <input type="password" id="password-input" name="password" required>
+                        </div>
 
-    <div class="passwordBox">
-        <label for="confirm-password-input">Confirm Password</label>
-        <input type="password" id="confirm-password-input" name="confirmPassword" required>
-    </div>
+                        <div class="passwordBox">
+                            <label for="confirm-password-input">Confirm Password</label>
+                            <input type="password" id="confirm-password-input" name="confirmPassword" required>
+                        </div>
 
-    <button type="submit">Create User</button>
+                        <button type="submit">Create User</button>
 
-</div>
+            </div>
 
         </form>
 
-    </div>
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
+
 </body>
 
 </html>
