@@ -268,6 +268,96 @@ app.get('/api/local-recipes', isUserAuthenticated, async (req, res) => {
     }
 });
 
+//adding recipe to fav's
+app.post('/api/favorites', isUserAuthenticated, async (req, res) => {
+    let userID = req.session.userID;
+    let recipeId = req.body.recipeId;
+
+    try {
+        let [existing] = await pool.query(
+            'SELECT * FROM `Favorites & Rated` WHERE `User Id` = ? AND `Recipe Id` = ?',
+            [userID, recipeId]
+        );
+
+        if (existing.length > 0) {
+            return res.json({
+                successful: true,
+                favorited: true
+            });
+        }
+
+        let sql = `
+            INSERT INTO \`Favorites & Rated\`
+            (\`User Id\`, \`Recipe Id\`, rating)
+            VALUES (?, ?, 0)
+        `;
+
+        await pool.query(sql, [userID, recipeId]);
+
+        res.json({
+            successful: true,
+            favorited: true
+        });
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ successful: false });
+    }
+
+});
+//removing recipe from fav's
+app.delete('/api/favorites/:id', isUserAuthenticated, async (req, res) => {
+    let userID = req.session.userID;
+    let recipeId = req.params.id;
+    
+    try {
+        let sql = `
+            DELETE FROM \`Favorites & Rated\`
+            WHERE \`User Id\` = ? AND \`Recipe Id\` = ?
+        `;
+        await pool.query(sql, [userID, recipeId]);
+
+        res.json({
+            successful: true,
+            favorited: false
+        });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ successful: false });
+    }
+
+});
+
+//retrieving all favorited recipes for a user 
+
+app.get('/api/favorites', isUserAuthenticated, async (req, res) => {
+    let userID = req.session.userID;
+    
+     try {
+        let sql = `
+            SELECT r.*, f.rating
+            FROM \`Favorites & Rated\` f
+            JOIN Recipes r
+                ON f.\`Recipe Id\` = r.\`Recipe Id\`
+            WHERE f.\`User Id\` = ?
+        `;
+
+        let [rows] = await pool.query(sql, [userID]);
+
+        res.json(rows);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: 'Unable to retrieve favorites' });
+    }
+
+});
+
+
+
+
+
+
 
 // INDEPENDENT BACKEND TESTING PAGE
 
