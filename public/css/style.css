@@ -125,6 +125,14 @@ main {
     align-items: center;
 }
 
+.currentPasswordBox {
+    padding-bottom: 20px;
+}
+
+.confirmNewPasswordBox {
+    padding-bottom: 20px;
+}
+
 footer {
     display: flex;
     flex-direction: column;

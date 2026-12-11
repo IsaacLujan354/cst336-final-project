@@ -14,11 +14,12 @@
         <%- include('partials/navbar.ejs') %>
     </nav>
 
-    <header>
-        <h1>Update Profile</h1>
-    </header>
-
     <main>
+
+        <header>
+            <h1>Update Profile</h1>
+        </header>
+
         <div class="userInfoBox">
 
             <% if (typeof error !=='undefined' && error) { %>
@@ -58,7 +59,13 @@
                         <button type="submit">Update Profile</button>
 
                     </form>
+
+        </div>
     </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
 
 </body>
 
