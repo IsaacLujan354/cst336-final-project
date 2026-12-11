@@ -6,6 +6,14 @@ import session from 'express-session';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import {
+    createRecipeWithIngredients,
+    getFavorites,
+    getRecipeIngredients,
+    getRecipeForEdit,
+    updateRecipe,
+    RecipeInputError
+} from './sql/recipe-store.mjs';
 
 // Load database credentials
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -267,7 +275,40 @@ app.get('/api/local-recipes', isUserAuthenticated, async (req, res) => {
         });
     }
 });
+// CREATE CUSTOM RECIPE WITH INGREDIENTS
 
+app.post('/api/local-recipes', isUserAuthenticated, async (req, res) => {
+
+    try {
+
+        let result = await createRecipeWithIngredients(
+            pool,
+            req.session.userID,
+            req.body
+        );
+
+        res.status(201).json({
+            successful: true,
+            recipeId: result.recipeId,
+            ingredientCount: result.ingredientCount
+        });
+
+    } catch (err) {
+
+        if (err instanceof RecipeInputError) {
+
+            return res.status(400).json({
+                error: err.message
+            });
+        }
+
+        console.error('Recipe creation error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to create recipe'
+        });
+    }
+});
 //adding recipe to fav's
 app.post('/api/favorites', isUserAuthenticated, async (req, res) => {
     let userID = req.session.userID;
@@ -328,36 +369,143 @@ app.delete('/api/favorites/:id', isUserAuthenticated, async (req, res) => {
 
 });
 
-//retrieving all favorited recipes for a user 
+// RETRIEVE FAVORITES WITH OPTIONAL FILTERS
 
 app.get('/api/favorites', isUserAuthenticated, async (req, res) => {
-    let userID = req.session.userID;
-    
-     try {
-        let sql = `
-            SELECT r.*, f.rating
-            FROM \`Favorites & Rated\` f
-            JOIN Recipes r
-                ON f.\`Recipe Id\` = r.\`Recipe Id\`
-            WHERE f.\`User Id\` = ?
-        `;
 
-        let [rows] = await pool.query(sql, [userID]);
+    try {
+
+        let rows = await getFavorites(
+            pool,
+            req.session.userID,
+            {
+                name: req.query.name,
+                category: req.query.category
+            }
+        );
 
         res.json(rows);
 
     } catch (err) {
-        console.error(err.message);
-        res.status(500).json({ error: 'Unable to retrieve favorites' });
-    }
 
+        if (err instanceof RecipeInputError) {
+
+            return res.status(400).json({
+                error: err.message
+            });
+        }
+
+        console.error('Favorites error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to retrieve favorites'
+        });
+    }
+});
+// RETRIEVE INGREDIENTS FOR A LOCAL RECIPE
+
+app.get('/api/local-recipes/:id/ingredients', isUserAuthenticated, async (req, res) => {
+
+    try {
+
+        let rows = await getRecipeIngredients(
+            pool,
+            req.params.id
+        );
+
+        res.json(rows);
+
+    } catch (err) {
+
+        if (err instanceof RecipeInputError) {
+            return res.status(400).json({
+                error: err.message
+            });
+        }
+
+        console.error('Recipe ingredients error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to retrieve recipe ingredients'
+        });
+    }
+});
+// RETRIEVE RECIPE FOR EDITING
+
+app.get('/api/local-recipes/:id/edit', isUserAuthenticated, async (req, res) => {
+
+    try {
+
+        let recipe = await getRecipeForEdit(
+            pool,
+            req.params.id,
+            req.session.userID
+        );
+
+        if (!recipe) {
+            return res.status(404).json({
+                error: 'Recipe not found or not owned by you'
+            });
+        }
+
+        res.json(recipe);
+
+    } catch (err) {
+
+        if (err instanceof RecipeInputError) {
+            return res.status(400).json({
+                error: err.message
+            });
+        }
+
+        console.error('Recipe edit error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to retrieve recipe'
+        });
+    }
 });
 
 
+// UPDATE AN EXISTING RECIPE
 
+app.put('/api/local-recipes/:id', isUserAuthenticated, async (req, res) => {
 
+    try {
 
+        let recipe = await updateRecipe(
+            pool,
+            req.params.id,
+            req.session.userID,
+            req.body
+        );
 
+        if (!recipe) {
+            return res.status(404).json({
+                error: 'Recipe not found or not owned by you'
+            });
+        }
+
+        res.json({
+            successful: true,
+            recipe: recipe
+        });
+
+    } catch (err) {
+
+        if (err instanceof RecipeInputError) {
+            return res.status(400).json({
+                error: err.message
+            });
+        }
+
+        console.error('Recipe update error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to update recipe'
+        });
+    }
+});
 
 // INDEPENDENT BACKEND TESTING PAGE
 
