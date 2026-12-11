@@ -10,34 +10,41 @@
 </head>
 
 <body>
-    <div class="main">
+    <main>
 
         <h1>Login</h1>
         <form action="/login" method="post">
 
             <div class="loginInfoBox">
 
-    <% if (typeof error !== 'undefined' && error) { %>
-        <p class="text-danger"><%= error %></p>
-    <% } %>
+                <% if (typeof error !=='undefined' && error) { %>
+                    <p class="text-danger">
+                        <%= error %>
+                    </p>
+                    <% } %>
 
-    <div class="usernameBox">
-        <label for="username-input">Username</label>
-        <input id="username-input" name="username" required>
-    </div>
+                        <div class="usernameBox">
+                            <label for="username-input">Username</label>
+                            <input id="username-input" name="username" required>
+                        </div>
 
-    <div class="passwordBox">
-        <label for="password-input">Password</label>
-        <input type="password" id="password-input" name="password" required>
-    </div>
+                        <div class="passwordBox">
+                            <label for="password-input">Password</label>
+                            <input type="password" id="password-input" name="password" required>
+                        </div>
 
-    <button type="submit">Login</button>
+                        <button type="submit">Login</button>
 
-</div>
+            </div>
 
         </form>
 
-    </div>
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
+
 </body>
 
 </html>
