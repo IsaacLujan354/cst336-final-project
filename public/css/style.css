@@ -15,6 +15,18 @@ main {
     padding: 20px;
 }
 
+.loginInfoBox {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.userInfoBox {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
 .filters {
     align-self: flex-start;
 }
