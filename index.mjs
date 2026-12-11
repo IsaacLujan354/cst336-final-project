@@ -56,7 +56,7 @@ app.use(session({
 // HOME PAGE
 
 app.get('/', isUserAuthenticated, (req, res) => {
-   res.render('home.ejs', {
+    res.render('home.ejs', {
         username: req.session.username
     });
 });
@@ -173,9 +173,6 @@ app.post('/createUser', async (req, res) => {
 
         res.redirect('/login');
 
-
-
-// Recipe routes
     } catch (err) {
 
         // Check for duplicate usernames
@@ -192,6 +189,149 @@ app.post('/createUser', async (req, res) => {
             error: 'Unable to create account'
         });
     }
+});
+
+app.get('/updateUser', isUserAuthenticated, (req, res) => {
+    res.render('updateUser.ejs', {
+        username: req.session.username
+    });
+});
+
+app.post('/updateProfileInfo', isUserAuthenticated, async (req, res) => {
+    const username = typeof req.body?.username === 'string' ?
+        req.body.username.trim() : '';
+
+    const currentPassword = typeof req.body?.currentPassword === 'string' ?
+        req.body.currentPassword : '';
+
+    const newPassword = typeof req.body?.newPassword === 'string' ?
+        req.body.newPassword : '';
+
+    const confirmNewPassword = typeof req.body?.confirmNewPassword === 'string' ?
+        req.body.confirmNewPassword : '';
+
+    const userId = req.session.userID;
+
+    let encryptedDatabasePassword;
+
+    try {
+        let query = 'SELECT Password FROM Account_Information WHERE `User Id` = ?';
+        let [rows] = await pool.query(query, [userId]);
+        encryptedDatabasePassword = rows[0].Password;
+    } catch (err) {
+        console.error(err.code || err.message);
+        return res.status(500).render('updateUser.ejs', {
+            username: req.session.username,
+            error: 'Unable to find user password in database'
+        });
+    }
+
+    // Check if username or current password are empty
+    if (!username || !currentPassword) {
+
+        return res.render('updateUser.ejs', {
+            username: req.session.username,
+            error: 'Username and current password are required'
+        });
+    }
+
+    // Check maximum bcrypt password length
+    if (Buffer.byteLength(newPassword, 'utf8') > 72) {
+
+        return res.render('updateUser.ejs', {
+            username: req.session.username,
+            error: 'New password is too long (maximum 72 bytes)'
+        });
+    }
+
+    // Check if passwords match
+    if (newPassword !== confirmNewPassword) {
+
+        return res.render('updateUser.ejs', {
+            username: req.session.username,
+            error: 'New passwords do not match'
+        });
+    }
+
+    // Check if only one of the new password fields is filled
+    if ((newPassword && !confirmNewPassword) || (!newPassword && confirmNewPassword)) {
+        return res.render('updateUser.ejs', {
+            username: req.session.username,
+            error: 'Both new newPassword and confirmNewPassword fields must be filled if changing password'
+        });
+    }
+
+    // Verify current password
+    if (await bcrypt.compare(currentPassword, encryptedDatabasePassword)) {
+
+        // If only changing the username
+        if (!newPassword && !confirmNewPassword) {
+
+            try {
+                let updateUsernameSql = 'UPDATE Account_Information SET `User Name` = ? WHERE `User Id` = ?';
+                let params = [username, userId];
+
+                await pool.query(updateUsernameSql, params);
+
+                res.redirect('/logout');
+            } catch (err) {
+
+                // Check for duplicate usernames
+                if (err.code === 'ER_DUP_ENTRY') {
+
+                    return res.render('updateUser.ejs', {
+                        username: req.session.username,
+                        error: 'Username already exists'
+                    });
+                }
+
+                console.error(err.code || err.message);
+
+                res.status(500).render('updateUser.ejs', {
+                    username: req.session.username,
+                    error: 'Unable to update profile'
+                });
+
+            }
+
+        } else {
+
+            try {
+                let updateProfileSql = 'UPDATE Account_Information SET `User Name` = ?, Password = ? WHERE `User Id` = ?';
+                let hashedNewPassword = await bcrypt.hash(newPassword, 10);
+                let params = [username, hashedNewPassword, userId];
+
+                await pool.query(updateProfileSql, params);
+
+                res.redirect('/logout');
+            } catch (err) {
+
+                // Check for duplicate usernames
+                if (err.code === 'ER_DUP_ENTRY') {
+                    return res.render('updateUser.ejs', {
+                        username: req.session.username,
+                        error: 'Username already exists'
+                    });
+                }
+
+                console.error(err.code || err.message);
+
+                res.status(500).render('updateUser.ejs', {
+                    username: req.session.username,
+                    error: 'Unable to update profile'
+                });
+
+            }
+
+        }
+
+    } else {
+        return res.render('updateUser.ejs', {
+            username: req.session.username,
+            error: 'Current password is incorrect'
+        });
+    }
+
 });
 
 

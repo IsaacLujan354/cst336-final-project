@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <%- include('partials/includes.ejs') %>
+</head>
+
+<body>
+    <nav>
+        <%- include('partials/navbar.ejs') %>
+    </nav>
+
+    <header>
+        <h1>Update Profile</h1>
+    </header>
+
+    <main>
+        <div class="userInfoBox">
+
+            <% if (typeof error !=='undefined' && error) { %>
+                <p class="text-danger">
+                    <%= error %>
+                </p>
+                <% } %>
+
+                    <form action="/updateProfileInfo" method="post">
+
+                        <p>WARNING: Updating your profile information will log you out of your account.</p>
+
+                        <h2>Update Username</h2>
+
+                        <div class="usernameBox">
+                            <label for="usernameInput">Username</label>
+                            <input id="usernameInput" name="username" value="<%= username %>" required>
+                        </div>
+
+                        <div class="currentPasswordBox">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" name="currentPassword" required>
+                        </div>
+
+                        <h2>(OPTIONAL) Update Password</h2>
+
+                        <div class="newPasswordBox">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" name="newPassword">
+                        </div>
+
+                        <div class="confirmNewPasswordBox">
+                            <label for="confirmNewPassword">Confirm New Password</label>
+                            <input type="password" id="confirmNewPassword" name="confirmNewPassword">
+                        </div>
+
+                        <button type="submit">Update Profile</button>
+
+                    </form>
+    </main>
+
+</body>
+
+</html>
