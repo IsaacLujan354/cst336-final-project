@@ -64,7 +64,7 @@ app.use(session({
 // HOME PAGE
 
 app.get('/', isUserAuthenticated, (req, res) => {
-   res.render('home.ejs', {
+    res.render('home.ejs', {
         username: req.session.username
     });
 });
@@ -153,7 +153,13 @@ app.post('/createUser', async (req, res) => {
             error: 'All fields are required'
         });
     }
+    // Validate username length
 
+    if ([...username].length > 100) {
+        return res.status(400).render('newUser.ejs', {
+            error: 'Username cannot exceed 100 characters'
+        });
+    }
     // Check maximum bcrypt password length
     if (Buffer.byteLength(password, 'utf8') > 72) {
 
@@ -183,7 +189,7 @@ app.post('/createUser', async (req, res) => {
 
 
 
-// Recipe routes
+        // Recipe routes
     } catch (err) {
 
         // Check for duplicate usernames
@@ -238,7 +244,91 @@ app.get('/api/me', isUserAuthenticated, (req, res) => {
     });
 });
 
+// UPDATE CURRENT USER ACCOUNT
 
+app.put('/api/me', isUserAuthenticated, async (req, res) => {
+
+    let username = req.body?.username;
+    let currentPassword = req.body?.currentPassword;
+    let newPassword = req.body?.newPassword ?? '';
+
+    if (
+        typeof username !== 'string' ||
+        !username.trim() ||
+        typeof currentPassword !== 'string' ||
+        !currentPassword ||
+        typeof newPassword !== 'string' ||
+        Buffer.byteLength(currentPassword, 'utf8') > 72 ||
+        Buffer.byteLength(newPassword, 'utf8') > 72
+    ) {
+        return res.status(400).json({
+            error: 'Invalid account information'
+        });
+    }
+
+    username = username.trim();
+    if ([...username].length > 100) {
+        return res.status(400).json({
+            error: 'Username cannot exceed 100 characters'
+        });
+    }
+    try {
+
+        let [rows] = await pool.query(
+            'SELECT * FROM Account_Information WHERE `User Id` = ?',
+            [req.session.userID]
+        );
+
+        if (!rows.length) {
+            return res.status(404).json({
+                error: 'Account not found'
+            });
+        }
+
+        let validPassword = await bcrypt.compare(
+            currentPassword,
+            rows[0].Password
+        );
+
+        if (!validPassword) {
+            return res.status(403).json({
+                error: 'Current password is incorrect'
+            });
+        }
+
+        let hashedPassword = rows[0].Password;
+
+        if (newPassword) {
+            hashedPassword = await bcrypt.hash(newPassword, 10);
+        }
+
+        await pool.query(
+            'UPDATE Account_Information SET `User Name` = ?, Password = ? WHERE `User Id` = ?',
+            [username, hashedPassword, req.session.userID]
+        );
+
+        req.session.username = username;
+
+        res.json({
+            successful: true,
+            username: username
+        });
+
+    } catch (err) {
+
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                error: 'Username already exists'
+            });
+        }
+
+        console.error('Account update error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to update account'
+        });
+    }
+});
 // SEARCH RECIPES STORED IN OUR DATABASE
 
 app.get('/api/local-recipes', isUserAuthenticated, async (req, res) => {
@@ -255,7 +345,11 @@ app.get('/api/local-recipes', isUserAuthenticated, async (req, res) => {
     try {
 
         let query = `
-            SELECT \`Recipe Name\` AS name
+            SELECT
+    \`Recipe Id\` AS id,
+    \`Recipe Name\` AS name,
+    \`Recipe Category\` AS category,
+    \`Image URL\` AS image
             FROM Recipes
             WHERE LOCATE(?, \`Recipe Name\`) > 0
             ORDER BY \`Recipe Name\`
@@ -312,9 +406,32 @@ app.post('/api/local-recipes', isUserAuthenticated, async (req, res) => {
 //adding recipe to fav's
 app.post('/api/favorites', isUserAuthenticated, async (req, res) => {
     let userID = req.session.userID;
-    let recipeId = req.body.recipeId;
+    let recipeId = Number(req.body?.recipeId);
+
+    if (
+        !Number.isInteger(recipeId) ||
+        recipeId <= 0 ||
+        recipeId > 2147483647 ||
+        !/^\d+$/.test(String(req.body?.recipeId))
+    ) {
+        return res.status(400).json({
+            successful: false,
+            error: 'Invalid recipe ID'
+        });
+    }
 
     try {
+        let [recipes] = await pool.query(
+            'SELECT `Recipe Id` FROM Recipes WHERE `Recipe Id` = ?',
+            [recipeId]
+        );
+
+        if (recipes.length === 0) {
+            return res.status(404).json({
+                successful: false,
+                error: 'Recipe not found'
+            });
+        }
         let [existing] = await pool.query(
             'SELECT * FROM `Favorites & Rated` WHERE `User Id` = ? AND `Recipe Id` = ?',
             [userID, recipeId]
@@ -349,8 +466,20 @@ app.post('/api/favorites', isUserAuthenticated, async (req, res) => {
 //removing recipe from fav's
 app.delete('/api/favorites/:id', isUserAuthenticated, async (req, res) => {
     let userID = req.session.userID;
-    let recipeId = req.params.id;
-    
+    let recipeId = Number(req.params.id);
+
+    if (
+        !Number.isInteger(recipeId) ||
+        recipeId <= 0 ||
+        recipeId > 2147483647 ||
+        !/^\d+$/.test(req.params.id)
+    ) {
+        return res.status(400).json({
+            successful: false,
+            error: 'Invalid recipe ID'
+        });
+    }
+
     try {
         let sql = `
             DELETE FROM \`Favorites & Rated\`
@@ -506,7 +635,57 @@ app.put('/api/local-recipes/:id', isUserAuthenticated, async (req, res) => {
         });
     }
 });
+// GET FULL LOCAL RECIPE DETAILS
 
+app.get('/api/local-recipes/:id', isUserAuthenticated, async (req, res) => {
+
+    try {
+
+        let id = Number(req.params.id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                error: 'Invalid recipe ID'
+            });
+        }
+
+        let [rows] = await pool.query(
+            'SELECT * FROM Recipes WHERE `Recipe Id` = ?',
+            [id]
+        );
+
+        if (rows.length === 0) {
+            return res.status(404).json({
+                error: 'Recipe not found'
+            });
+        }
+
+        let recipe = rows[0];
+
+        let ingredients = await getRecipeIngredients(pool, id);
+
+        res.json({
+            id: recipe['Recipe Id'],
+            name: recipe['Recipe Name'],
+            category: recipe['Recipe Category'],
+            image: recipe['Image URL'],
+            instructions: recipe['Instructions'],
+            ingredients: ingredients.map(item => ({
+                name: item['Ingredient Name'],
+                measure: item['Quantity']
+            })),
+            canEdit: Number(recipe['User Id']) === Number(req.session.userID)
+        });
+
+    } catch (err) {
+
+        console.error('Recipe details error:', err.message);
+
+        res.status(500).json({
+            error: 'Unable to retrieve recipe details'
+        });
+    }
+});
 // INDEPENDENT BACKEND TESTING PAGE
 
 app.get('/backend-test', isUserAuthenticated, (req, res) => {
@@ -841,25 +1020,6 @@ app.get('/logout', isUserAuthenticated, (req, res) => {
 
         res.redirect('/login');
     });
-});
-
-
-// DATABASE CONNECTION TEST
-
-app.get('/dbTest', async (req, res) => {
-
-    try {
-
-        const [rows] = await pool.query('SELECT CURDATE()');
-
-        res.send(rows);
-
-    } catch (err) {
-
-        console.error('Database error:', err);
-
-        res.status(500).send('Database error!');
-    }
 });
 
 

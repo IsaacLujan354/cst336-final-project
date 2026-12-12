@@ -51,15 +51,30 @@ function recipeFields(input) {
     throw new RecipeInputError('Instructions exceed the 65,535-byte TEXT limit.');
   }
   const imageUrl = optionalText(input.imageUrl, 'Image URL', 500);
+
   if (imageUrl !== null) {
+
+    if (!/^https?:\/\//i.test(imageUrl) || /\s/.test(imageUrl)) {
+      throw new RecipeInputError(
+        'Image URL must be a valid HTTP or HTTPS URL.'
+      );
+    }
+
     let parsed;
+
     try {
       parsed = new URL(imageUrl);
     } catch {
-      throw new RecipeInputError('Image URL must be an absolute http or https URL.');
+      throw new RecipeInputError('Invalid image URL.');
     }
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      throw new RecipeInputError('Image URL must use http or https.');
+
+    if (
+      !['http:', 'https:'].includes(parsed.protocol) ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password
+    ) {
+      throw new RecipeInputError('Invalid image URL.');
     }
   }
   return { name, category, imageUrl, instructions };
