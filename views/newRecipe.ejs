@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 
+    <script src="/js/meal-categories.js" defer></script>
+
     <%- include('partials/includes.ejs') %>
 </head>
 
@@ -38,8 +40,8 @@
 
                 <div id="category">
                     <label for="categoryInput">Category:</label>
-                    <select id="categoryInput" name="categoryInput">
-                        <option>Category will go here</option>
+                    <select id="categoryInput" name="categoryInput" data-meal-categories>
+                        <option value=""></option>
                     </select>
                 </div>
 
