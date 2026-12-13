@@ -16,6 +16,8 @@
 
     <main>
 
+        <!-- Need to add a form here that will submit the recipe information to database -->
+
         <header>
             <h1>Post A Recipe</h1>
         </header>
@@ -52,7 +54,7 @@
                 <div class="ingredientAndMeasurement">
 
                     <div class="ingredientInput">
-                        <p>Ingredient 1:</p>
+                        <p>Ingredient:</p>
                         <input class="ingredient" name="ingredient">
                     </div>
 
@@ -64,7 +66,7 @@
                 </div>
 
                 <!-- Button will add another ingredientAndMeasurement div -->
-                <button id="addIngredient">Add Ingredient</button>
+                <button id="addIngredient" type="button">Add Ingredient</button>
             </div>
         </div>
 
@@ -73,6 +75,35 @@
     <footer>
         <%- include('partials/footer.ejs') %>
     </footer>
+
+    <script>
+        const ingredientBox = document.querySelector('#ingredientBox');
+        const addIngredientBtn = document.querySelector('#addIngredient');
+
+        addIngredientBtn.addEventListener('click', () => {
+            const newIngredientAndMeasurement = document.createElement('div');
+            newIngredientAndMeasurement.classList.add('ingredientAndMeasurement');
+
+            const newIngredientInput = document.createElement('div');
+            newIngredientInput.classList.add('ingredientInput');
+            newIngredientInput.innerHTML = `
+                <p>Ingredient:</p>
+                <input class="ingredient" name="ingredient">
+            `;
+
+            const newMeasurementInput = document.createElement('div');
+            newMeasurementInput.classList.add('measurementInput');
+            newMeasurementInput.innerHTML = `
+                <p>Measurement:</p>
+                <input class="measurement" name="measurement">
+            `;
+
+            newIngredientAndMeasurement.appendChild(newIngredientInput);
+            newIngredientAndMeasurement.appendChild(newMeasurementInput);
+
+            ingredientBox.insertBefore(newIngredientAndMeasurement, addIngredientBtn);
+        });
+    </script>
 
 </body>
 
