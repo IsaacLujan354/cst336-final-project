@@ -65,7 +65,6 @@ app.use(session({
 
 app.get('/', isUserAuthenticated, (req, res) => {
     res.render('home.ejs', {
-    res.render('home.ejs', {
         username: req.session.username
     });
 });
