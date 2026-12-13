@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 
+    <script src="/js/meal-categories.js" defer></script>
+
     <%- include('partials/includes.ejs') %>
 </head>
 
@@ -15,6 +17,18 @@
     </nav>
 
     <main>
+
+        <div class="filters">
+
+            <label for="nameFilter">Search by Name:</label>
+            <input type="text" id="nameFilter">
+            <br />
+
+            <label for="foodCategories">Filter by category:</label>
+            <select name="foodCategories" id="foodCategories" data-meal-categories>
+                <option value=""></option>
+            </select>
+        </div>
 
         <!-- loop through the recipes and print them out -->
         <header>
