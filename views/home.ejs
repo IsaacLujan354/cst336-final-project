@@ -14,16 +14,18 @@
         <%- include('partials/navbar.ejs') %>
     </nav>
 
-    <header>
-        <h1>[username] Favorite:</h1>
-    </header>
-
     <main>
         <div class="logoutBox">
             <button id="logoutBtn" onclick="window.location.href='/logout'">
                 Log Out
             </button>
         </div>
+
+        <header>
+            <h1>
+                <%= username %>'s Favorite Recipe:
+            </h1>
+        </header>
 
         <h2 class="foodName">Food name goes here</h2>
 
