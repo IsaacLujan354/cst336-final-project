@@ -1,0 +1,14 @@
+{
+  "name": "cst336-sql-handoff",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Recipe Finder parameterized SQL and database verification",
+  "scripts": {
+    "test": "node --test tests/recipe-store.test.mjs",
+    "test:mysql": "node tests/mysql-integration.mjs"
+  },
+  "dependencies": {
+    "mysql2": "3.24.6"
+  }
+}
