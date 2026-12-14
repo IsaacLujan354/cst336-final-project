@@ -358,10 +358,21 @@ app.get('/recipeList', isUserAuthenticated, async (req, res) => {
 
     try {
 
+        // Gets recipes from database
         const [rows] = await pool.query('SELECT * FROM Recipes');
 
+        // Gets the categories from the API
+        const { meals: categories } = await fetchMeals('list.php', { c: 'list' });
+
+        // Gets all recipes from the API for each category
+        const results = await Promise.all(categories.map(category => fetchMeals('filter.php', { c: category.strCategory })));
+
+        // Turns the results into a single array of recipes
+        const mealDbRecipes = results.flatMap(result => result.meals);
+
         res.render('recipe.ejs', {
-            recipes: rows
+            databaseRecipes: rows,
+            apiRecipes: mealDbRecipes
         });
 
     } catch (err) {

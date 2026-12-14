@@ -35,15 +35,35 @@
             <h1 id="recipeList">Recipe List:</h1>
         </header>
 
-        <% for (let recipe of recipes) { %>
-            <div class="recipeSummary">
-                <h2>
-                    <%= recipe[`Recipe Name`] %> (Will turn into a link)
-                </h2>
+        <!-- Creating a array that combines the database and API recipes -->
+        <% const recipes = [
+            databaseRecipes.map(rows => ({
+            name: rows[`Recipe Name`],
+            imageUrl: rows[`Image URL`]
+            })),
 
-                <div id="imagePlaceholder">Image will go here</div>
-            </div>
-            <% } %>
+            apiRecipes.map(meals => ({
+            name: meals.strMeal,
+            imageUrl: meals.strMealThumb
+            }))
+            ].flat(); <!-- .flat() turns the results into a single array of recipes -->
+        %>
+
+            <% for (let recipe of recipes) { %>
+                <div class="recipeSummary">
+                    <h2>
+                        <%= recipe.name %> (Will turn into a link)
+                    </h2>
+
+                    <div class="imagePlaceholder">
+                        <% if (recipe.imageUrl) { %>
+                            <img src="<%= recipe.imageUrl %>" alt="<%= recipe.name %> image">
+                        <% } else { %>
+                            <p>No image available</p>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
 
     </main>
 
