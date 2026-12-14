@@ -12,6 +12,7 @@
 </head>
 
 <body>
+
     <nav>
         <%- include('partials/navbar.ejs') %>
     </nav>
@@ -28,6 +29,8 @@
             <select name="foodCategories" id="foodCategories" data-meal-categories>
                 <option value=""></option>
             </select>
+
+            <button type="button" id="resetButton">Reset</button>
         </div>
 
         <!-- loop through the recipes and print them out -->
@@ -35,21 +38,152 @@
             <h1 id="recipeList">Recipe List:</h1>
         </header>
 
-        <% for (let recipe of recipes) { %>
-            <div class="recipeSummary">
-                <h2>
-                    <%= recipe[`Recipe Name`] %> (Will turn into a link)
-                </h2>
+        <!-- Creating a array that combines the database and API recipes -->
+        <% 
+            const localRecipes = databaseRecipes.map(rows=> ({
+            name: rows[`Recipe Name`],
+            category: rows[`Recipe Category`] ?? ''.trim(),
+            image: rows[`Image URL`]
+            }));
 
-                <div id="imagePlaceholder">Image will go here</div>
+            const allMealDbRecipes = apiRecipes.map(meals => ({
+            name: meals.strMeal,
+            image: meals.strMealThumb
+            }));
+
+            <!-- .concat() turns localRecipes and allMealDbRecipes into a single array -->
+            const recipes = localRecipes.concat(allMealDbRecipes);
+            %>
+
+            <!-- data-recipes stores all of the recipes when the page loads -->
+            <!-- JSON.stringify() turns the localRecipes and allMealDbRecipes into a JSON string -->
+            <div id="recipeContainer" data-recipes="<%= JSON.stringify({ localRecipes, allMealDbRecipes }) %>">
+                <% for (let recipe of recipes) { %>
+                    <div class="recipeSummary">
+                        <h2>
+                            <%= recipe.name %> (Will turn into a link)
+                        </h2>
+
+                        <div class="imagePlaceholder">
+                            <% if (recipe.image) { %>
+                                <img src="<%= recipe.image %>" alt="<%= recipe.name %> image">
+                                <% } else { %>
+                                    <p>No image available</p>
+                                <% } %>
+                        </div>
+                    </div>
+                    <% } %>
             </div>
-            <% } %>
 
     </main>
 
     <footer>
         <%- include('partials/footer.ejs') %>
     </footer>
+
+    <script>
+        const recipeContainer = document.querySelector("#recipeContainer");
+        const nameFilter = document.querySelector("#nameFilter");
+        const categoryFilter = document.querySelector("#foodCategories");
+        const resetButton = document.querySelector("#resetButton");
+
+        // Getting the localRecipes and allMealDbRecipes from data-recipes and turning it back into an object
+        const { localRecipes, allMealDbRecipes } = JSON.parse(recipeContainer.dataset.recipes);
+
+        // mealDbRecipes is the array that will be filtered by category
+        let mealDbRecipes = allMealDbRecipes;
+
+        // Meant to prevent race conditions when quickly changing filters
+        let categoryRequest = 0;
+
+        function displayRecipes() {
+            const name = nameFilter.value.trim().toLowerCase();
+            const category = categoryFilter.value.toLowerCase();
+
+            // filters the localRecipes by category if a category is selected, otherwise it returns all localRecipes
+            const localMatches = localRecipes.filter(recipe =>
+                !category || recipe.category.toLowerCase() === category
+            );
+
+            // turns the filtered arrays into a single array of recipes
+            const recipes = localMatches.concat(mealDbRecipes);
+
+            // updates the recipeContainer with the filtered recipes
+            recipeContainer.replaceChildren();
+            for (const recipe of recipes) {
+                if (!recipe.name.toLowerCase().includes(name)) {
+                    continue;
+                }
+
+                // creating the recipeSummary div for each recipe
+
+                const recipeBox = document.createElement("div");
+                recipeBox.className = "recipeSummary";
+
+                const title = document.createElement("h2");
+                title.textContent = recipe.name + " (Will turn into a link)";
+
+                const imageBox = document.createElement("div");
+                imageBox.className = "imagePlaceholder";
+                if (recipe.image) {
+                    const image = document.createElement("img");
+                    image.src = recipe.image;
+                    image.alt = recipe.name + " image";
+                    imageBox.append(image);
+                } else {
+                    const placeholder = document.createElement("p");
+                    placeholder.textContent = "No image available";
+                    imageBox.append(placeholder);
+                }
+
+                recipeBox.append(title, imageBox);
+                recipeContainer.append(recipeBox);
+            }
+        }
+
+        async function updateCategory() {
+            const category = categoryFilter.value;
+            const request = ++categoryRequest;
+
+            // If a category is selected, mealDbRecipes is set to an empty array until the API response is received
+            // If no category is selected, mealDbRecipes is set to allMealDbRecipes
+            mealDbRecipes = category ? [] : allMealDbRecipes;
+            displayRecipes();
+
+            if (!category) {
+                return;
+            }
+
+            try {
+                const query = new URLSearchParams({ category });
+                const response = await fetch("/api/recipes/category?" + query);
+                if (!response.ok) {
+                    throw new Error("Unable to load TheMealDB recipes");
+                }
+
+                const recipes = await response.json();
+                // A later selection or reset takes priority over this response
+                if (request !== categoryRequest) {
+                    return;
+                }
+
+                mealDbRecipes = recipes;
+                displayRecipes();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function resetFilters() {
+            nameFilter.value = "";
+            categoryFilter.value = "";
+            updateCategory();
+        }
+
+        nameFilter.addEventListener("input", displayRecipes);
+        categoryFilter.addEventListener("change", updateCategory);
+        resetButton.addEventListener("click", resetFilters);
+    </script>
 
 </body>
 

@@ -10,7 +10,7 @@ async function loadMealCategories() {
 
         const categories = await response.json();
 
-        for (const category of categories) {
+        for (let category of categories) {
             select.add(new Option(category, category));
         }
     } catch (error) {
