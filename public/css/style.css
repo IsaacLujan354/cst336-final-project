@@ -57,6 +57,11 @@ main {
     width: 33%;
 }
 
+.recipeImage {
+    max-width: 400px;
+    height: auto;
+}
+
 .recipeIngredients {
     display: flex;
     flex-direction: column;
@@ -96,7 +101,7 @@ main {
 }
 
 #instructionsInput {
-    width: 600px;
+    width: 500px;
 }
 
 #ingredientBox {

@@ -383,6 +383,21 @@ app.get('/recipeList', isUserAuthenticated, async (req, res) => {
     }
 });
 
+app.get('/recipeDetails/:id', isUserAuthenticated, async (req, res) => {
+    const { id } = req.params;
+    const source = req.query.source ?? 'local';
+
+    // /^[1-9]\d*$/ checks if the id is a positive integer and does not start with 0
+    if (!/^[1-9]\d*$/.test(id) || !['local', 'mealdb'].includes(source)) {
+        return res.status(400).send('Invalid recipe ID or source');
+    }
+
+    const isLocal = source === 'local';
+    const recipeUrl = isLocal ? `/api/local-recipes/${id}` : `/api/recipes/${id}`;
+
+    res.render('recipeDetails.ejs', { recipeUrl, isLocal });
+});
+
 app.get('/newRecipe', isUserAuthenticated, (req, res) => {
     res.render('newRecipe.ejs');
 });

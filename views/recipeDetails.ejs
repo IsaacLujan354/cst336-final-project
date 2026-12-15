@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <%- include('partials/includes.ejs') %>
+</head>
+
+<body>
+
+    <nav>
+        <%- include('partials/navbar.ejs') %>
+    </nav>
+
+    <main>
+
+        <header>
+            <h1 class="recipeName">Recipe Name</h1>
+        </header>
+
+        <div class="recipeInfoBox" data-recipe-url="<%= recipeUrl %>">
+            <div class="imageAndInfo">
+                <div id="imagePlaceholder">No image available</div>
+                <p>
+                    Favorite:
+                    <% if (isLocal) { %>
+                        <i id="favoriteStar" class="bi bi-star" role="button" aria-pressed="false"></i>
+                        <% } else { %>
+                            Unavailable for TheMealDB recipes
+                            <% } %>
+                </p>
+                <p>Category: <span id="recipeCategory"></span></p>
+                <p>Source: <%= isLocal ? 'Recipe database' : 'TheMealDB' %>
+                </p>
+            </div>
+
+            <div class="recipeIngredients">
+                <h2>Ingredients:</h2>
+                <ul id="recipeIngredients"></ul>
+            </div>
+
+            <div class="recipeInstructions">
+                <h2>Instructions:</h2>
+                <p id="recipeInstructions" style="white-space: pre-line"></p>
+            </div>
+        </div>
+
+        <p id="recipeStatus" class="text-danger"></p>
+
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
+
+    <script>
+        const details = document.querySelector('.recipeInfoBox');
+        const recipeStatus = document.querySelector('#recipeStatus');
+
+        async function readJSON(url, options) {
+            const response = await fetch(url, options);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to complete the request.');
+            }
+
+            return data;
+        }
+
+        async function loadRecipeDetails() {
+            const recipe = await readJSON(details.dataset.recipeUrl);
+
+            document.querySelector('.recipeName').textContent = recipe.name;
+            document.querySelector('#recipeCategory').textContent = recipe.category;
+            document.querySelector('#recipeInstructions').textContent = recipe.instructions;
+
+            if (recipe.image) {
+                const image = document.createElement('img');
+                image.src = recipe.image;
+                image.alt = recipe.name;
+                image.className = 'recipeImage';
+                document.querySelector('#imagePlaceholder').replaceChildren(image);
+            }
+
+            const list = document.querySelector('#recipeIngredients');
+
+            for (const { name, measure } of recipe.ingredients) {
+                const item = document.createElement('li');
+                item.textContent = measure ? `${measure} ${name}` : name;
+                list.append(item);
+            }
+
+            const star = document.querySelector('#favoriteStar');
+            if (!star) {
+                return;
+            }
+
+            const favorites = await readJSON('/api/favorites');
+            // Check if recipe is favorited by user
+            let isFavorite = favorites.some(row => Number(row['Recipe Id']) === Number(recipe.id));
+
+            // Displays an empty star if not favorited
+            // Displays a filled star if favorited
+            function updateStar() {
+                star.classList.toggle('bi-star', !isFavorite);
+                star.classList.toggle('bi-star-fill', isFavorite);
+                star.setAttribute('aria-pressed', String(isFavorite));
+            }
+
+            updateStar();
+            star.hidden = false;
+
+            star.addEventListener('click', async () => {
+                if (star.getAttribute('aria-disabled') === 'true') {
+                    return;
+                }
+
+                star.setAttribute('aria-disabled', 'true');
+                recipeStatus.textContent = '';
+
+                try {
+                    // If not favorited, send a POST request to add to favorites 
+                    // If already favorited, send a DELETE request to remove from favorites
+                    const result = isFavorite
+                        ? await readJSON(`/api/favorites/${recipe.id}`, { method: 'DELETE' })
+                        : await readJSON('/api/favorites', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ recipeId: recipe.id })
+                        });
+
+                    isFavorite = result.favorited;
+                    updateStar();
+                } catch (error) {
+                    recipeStatus.textContent = error.message;
+                } finally {
+                    star.removeAttribute('aria-disabled');
+                }
+            });
+        }
+
+        loadRecipeDetails().catch(error => {
+            recipeStatus.textContent = error.message;
+        });
+    </script>
+
+</body>
+
+</html>
