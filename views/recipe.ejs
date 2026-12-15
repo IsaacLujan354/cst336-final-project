@@ -43,12 +43,14 @@
             const localRecipes = databaseRecipes.map(rows=> ({
             name: rows[`Recipe Name`],
             category: rows[`Recipe Category`] ?? ''.trim(),
-            image: rows[`Image URL`]
+            image: rows[`Image URL`],
+            detailsUrl: `/recipeDetails/${rows['Recipe Id']}`
             }));
 
             const allMealDbRecipes = apiRecipes.map(meals => ({
             name: meals.strMeal,
-            image: meals.strMealThumb
+            image: meals.strMealThumb,
+            detailsUrl: `/recipeDetails/${meals.idMeal}?source=mealdb`,
             }));
 
             <!-- .concat() turns localRecipes and allMealDbRecipes into a single array -->
@@ -61,7 +63,7 @@
                 <% for (let recipe of recipes) { %>
                     <div class="recipeSummary">
                         <h2>
-                            <%= recipe.name %> (Will turn into a link)
+                            <a href="<%= recipe.detailsUrl %>"><%= recipe.name %></a>
                         </h2>
 
                         <div class="imagePlaceholder">
@@ -121,7 +123,10 @@
                 recipeBox.className = "recipeSummary";
 
                 const title = document.createElement("h2");
-                title.textContent = recipe.name + " (Will turn into a link)";
+                const link = document.createElement("a");
+                link.href = recipe.detailsUrl;
+                link.textContent = recipe.name;
+                title.append(link);
 
                 const imageBox = document.createElement("div");
                 imageBox.className = "imagePlaceholder";
@@ -167,7 +172,13 @@
                     return;
                 }
 
+                // Adding the detailsUrl property to each recipe object
+                for (let recipe of recipes) {
+                    recipe.detailsUrl = `/recipeDetails/${recipe.id}?source=mealdb`;
+                }
+
                 mealDbRecipes = recipes;
+
                 displayRecipes();
             } catch (error) {
                 console.error(error);
