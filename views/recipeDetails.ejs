@@ -95,7 +95,9 @@
             }
 
             const star = document.querySelector('#favoriteStar');
-            if (!star) return;
+            if (!star) {
+                return;
+            }
 
             const favorites = await readJSON('/api/favorites');
             // Check if recipe is favorited by user
@@ -113,7 +115,9 @@
             star.hidden = false;
 
             star.addEventListener('click', async () => {
-                if (star.getAttribute('aria-disabled') === 'true') return;
+                if (star.getAttribute('aria-disabled') === 'true') {
+                    return;
+                }
 
                 star.setAttribute('aria-disabled', 'true');
                 recipeStatus.textContent = '';
