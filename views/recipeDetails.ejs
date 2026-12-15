@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <%- include('partials/includes.ejs') %>
+</head>
+
+<body>
+
+    <nav>
+        <%- include('partials/navbar.ejs') %>
+    </nav>
+
+    <header>
+        <h1 id="recipeName">Recipe Name</h1>
+    </header>
+
+    <main>
+
+        <div class="recipeInfoBox">
+            <div class="imageAndInfo">
+                <div id="imagePlaceholder">Image will go here</div>
+                <p>Favorite:</p>
+                <p>Category:</p>
+                <p>Source:</p>
+            </div>
+
+            <div class="recipeIngredients">
+                <h2>Ingredients:</h2>
+                <ul>
+                    <li>Ingredient 1</li>
+                    <li>Ingredient 2</li>
+                    <li>Ingredient 3</li>
+                </ul>
+            </div>
+
+            <div class="recipeInstructions">
+                <h2>Instructions:</h2>
+                <p>Instructions go here</p>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <%- include('partials/footer.ejs') %>
+    </footer>
+    
+</body>
+</html>
