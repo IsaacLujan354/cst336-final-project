@@ -80,10 +80,25 @@ main {
     text-decoration: underline;
 }
 
+#recipeContainer {
+    display: grid;
+    align-self: stretch;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
 .recipeSummary {
     display: flex;
     flex-direction: column;
     align-items: center;
+    border: 2px solid black;
+    border-radius: 5px;
+}
+
+.recipeCardImage {
+    max-width: 200px;
+    height: auto;
+    padding-bottom: 10px;
 }
 
 #recipeInput {
