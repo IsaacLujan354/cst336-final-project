@@ -31,24 +31,32 @@
 
         <div class="recipeInfoBox">
             <div class="imageAndInfo">
-                <div class="imagePlaceholder">Recipe image will go here</div>
-                <p>Your Rating:</p>
-                <p>Category:</p>
-                <p>Source:</p>
+                <div class="imagePlaceholder">
+                    <img class="recipeImage" alt="Image of favorited recipe">
+                    <p class="imageUnavailable">No image available</p>
+                </div>
+                <p class="savedRating">Your Rating:</p>
+
+                <form class="ratingForm">
+                    <label>
+                        Rating (1-5)
+                        <input name="rating" type="number" min="1" max="5" step="1" required>
+                    </label>
+                    <button type="submit">Save Rating</button>
+                </form>
+
+                <p class="recipeCategory">Category:</p>
+                <p>Source: Recipe database</p>
             </div>
 
             <div class="recipeIngredients">
                 <h2>Ingredients:</h2>
-                <ul>
-                    <li>Ingredient 1</li>
-                    <li>Ingredient 2</li>
-                    <li>Ingredient 3</li>
-                </ul>
+                <ul></ul>
             </div>
 
             <div class="recipeInstructions">
                 <h2>Instructions:</h2>
-                <p>Instructions go here</p>
+                <p></p>
             </div>
         </div>
 
@@ -58,6 +66,126 @@
     <footer>
         <%- include('partials/footer.ejs') %>
     </footer>
+
+    <script>
+        const recipeHeading = document.querySelector('.foodName');
+        const recipeInfo = document.querySelector('.recipeInfoBox');
+        const favoritesStatus = document.createElement('p');
+
+        recipeHeading.replaceWith(favoritesStatus);
+        recipeInfo.remove();
+
+        async function readJSON(url, options) {
+            const response = await fetch(url, options);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to complete the request.');
+            }
+
+            return data;
+        }
+
+        async function loadIngredients(recipeId, list) {
+            const rows = await readJSON(`/api/local-recipes/${recipeId}/ingredients`);
+
+            if (rows.length === 0) {
+                const item = document.createElement('li');
+                item.textContent = 'No ingredients listed.';
+                list.append(item);
+                return;
+            }
+
+            for (const { 'Ingredient Name': name, Quantity: measure } of rows) {
+                const item = document.createElement('li');
+                item.textContent = measure ? `${measure} ${name}` : name;
+                list.append(item);
+            }
+        }
+
+        function setUpRating(details, recipe) {
+            const form = details.querySelector('.ratingForm');
+            const input = form.elements.rating;
+            const button = form.querySelector('button');
+            const savedRating = details.querySelector('.savedRating');
+            const status = document.createElement('p');
+            form.append(status);
+
+            function updateRating(rating) {
+                const text = rating === 0 ? 'Not rated yet' : `${rating}/5`;
+                savedRating.textContent = `Your Rating: ${text}`;
+                input.value = rating === 0 ? '' : String(rating);
+            }
+
+            updateRating(Number(recipe.rating));
+
+            form.addEventListener('submit', async event => {
+                event.preventDefault(); // prevents a page reload
+                if (button.disabled || !form.reportValidity()) {
+                    return;
+                }
+
+                const rating = Number(input.value);
+                button.disabled = true;
+                input.disabled = true;
+
+                try {
+                    const result = await readJSON('/api/favorites', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ recipeId: recipe['Recipe Id'], rating })
+                    });
+
+                    updateRating(result.rating);
+                } catch (error) {
+                    status.textContent = error.message;
+                } finally {
+                    input.disabled = false;
+                    button.disabled = false;
+                }
+            });
+        }
+
+        async function loadFavoriteRecipes() {
+            const favorites = await readJSON('/api/favorites');
+
+            // Showing all information from favorited recipes
+            for (let i = 0; i < favorites.length; i++) {
+                const recipe = favorites[i];
+                const heading = recipeHeading.cloneNode(true);
+                const details = recipeInfo.cloneNode(true);
+
+                heading.textContent = recipe['Recipe Name'];
+                details.querySelector('.recipeCategory').textContent = `Category: ${recipe['Recipe Category']}`;
+                details.querySelector('.recipeInstructions p').textContent = recipe.Instructions;
+
+                const image = details.querySelector('.recipeImage');
+                image.hidden = !recipe['Image URL'];
+                if (recipe['Image URL']) {
+                    image.src = recipe['Image URL'];
+                    image.alt = recipe['Recipe Name'];
+                    details.querySelector('.imageUnavailable').hidden = true;
+                }
+
+                setUpRating(details, recipe);
+                document.querySelector('main').append(heading, details);
+
+                const list = details.querySelector('.recipeIngredients ul');
+                const recipeId = recipe['Recipe Id'];
+                loadIngredients(recipeId, list).catch(error => {
+                    const item = document.createElement('li');
+                    item.textContent = error.message;
+                    list.replaceChildren(item);
+                });
+            }
+
+            favoritesStatus.textContent = favorites.length ? '' : 'You haven’t favorited any recipes yet.';
+        }
+
+        loadFavoriteRecipes().catch(error => {
+            favoritesStatus.textContent = error.message;
+        });
+    </script>
 
 </body>
 
