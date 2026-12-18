@@ -24,53 +24,59 @@
             <h1>Post A Recipe</h1>
         </header>
 
-        <div id="recipeInput">
+        <form id="recipeInput" action="/api/local-recipes" method="post">
 
-            <div id="nonIngredientBox">
+            <div id="inputRow">
+                <div id="nonIngredientBox">
 
-                <div id="recipeName">
-                    <label for="nameInput">Name of Recipe:</label>
-                    <input id="nameInput" name="nameInput">
+                    <div id="recipeName">
+                        <label for="nameInput">Name of Recipe:</label>
+                        <input id="nameInput" name="nameInput" required>
+                    </div>
+
+                    <div id="imageUrl">
+                        <label for="imageUrlInput">Image URL (optional):</label>
+                        <input id="imageUrlInput" name="imageUrlInput">
+                    </div>
+
+                    <div id="category">
+                        <label for="categoryInput">Category:</label>
+                        <select id="categoryInput" name="categoryInput" data-meal-categories required>
+                            <option value=""></option>
+                        </select>
+                    </div>
+
+                    <div id="instructions">
+                        <label for="instructionsInput">Instructions:</label>
+                        <input id="instructionsInput" name="instructionsInput" required>
+                    </div>
                 </div>
 
-                <div id="imageUrl">
-                    <label for="imageUrlInput">Image URL:</label>
-                    <input id="imageUrlInput" name="imageUrlInput">
-                </div>
+                <div id="ingredientBox">
 
-                <div id="category">
-                    <label for="categoryInput">Category:</label>
-                    <select id="categoryInput" name="categoryInput" data-meal-categories>
-                        <option value=""></option>
-                    </select>
-                </div>
+                    <div class="ingredientAndMeasurement">
 
-                <div id="instructions">
-                    <label for="instructionsInput">Instructions:</label>
-                    <input id="instructionsInput" name="instructionsInput">
+                        <div class="ingredientInput">
+                            <p>Ingredient:</p>
+                            <input class="ingredient" name="ingredient">
+                        </div>
+
+                        <div class="measurementInput">
+                            <p>Measurement:</p>
+                            <input class="measurement" name="measurement">
+                        </div>
+
+                    </div>
+
+                    <!-- Button will add another ingredientAndMeasurement div -->
+                    <button id="addIngredient" type="button">Add Ingredient</button>
                 </div>
             </div>
 
-            <div id="ingredientBox">
+            <button id="submitRecipe" type="submit">Post Recipe</button>
 
-                <div class="ingredientAndMeasurement">
-
-                    <div class="ingredientInput">
-                        <p>Ingredient:</p>
-                        <input class="ingredient" name="ingredient">
-                    </div>
-
-                    <div class="measurementInput">
-                        <p>Measurement:</p>
-                        <input class="measurement" name="measurement">
-                    </div>
-
-                </div>
-
-                <!-- Button will add another ingredientAndMeasurement div -->
-                <button id="addIngredient" type="button">Add Ingredient</button>
-            </div>
-        </div>
+            <p id="recipeStatus"></p>
+        </form>
 
     </main>
 
@@ -79,6 +85,7 @@
     </footer>
 
     <script>
+        // Add Ingredient Button
         const ingredientBox = document.querySelector('#ingredientBox');
         const addIngredientBtn = document.querySelector('#addIngredient');
 
@@ -104,6 +111,59 @@
             newIngredientAndMeasurement.appendChild(newMeasurementInput);
 
             ingredientBox.insertBefore(newIngredientAndMeasurement, addIngredientBtn);
+
+            // Submitting Recipe to Database
+
+            const recipeForm = document.querySelector('#recipeInput');
+            const submitButton = document.querySelector('#submitRecipe');
+            const statusMessage = document.querySelector('#recipeStatus');
+
+            recipeForm.addEventListener('submit', async (event) => {
+                event.preventDefault(); // Prevents a page reload
+                if (submitButton.disabled) {
+                    return;
+                }
+                statusMessage.textContent = '';
+
+                const fields = new FormData(recipeForm);
+                const ingredients = Array.from(recipeForm.querySelectorAll('.ingredientAndMeasurement')).map(row => ({
+                        name: row.querySelector('.ingredient').value.trim(),
+                        quantity: row.querySelector('.measurement').value.trim()
+                    })).filter(({ name, quantity }) => name || quantity);
+
+                if (!ingredients.length || ingredients.some(ingredient => !ingredient.name)) {
+                    statusMessage.textContent = 'Enter at least one ingredient and name each ingredient you add.';
+                    return;
+                }
+
+                const recipe = {
+                    name: fields.get('nameInput').trim(),
+                    category: fields.get('categoryInput').trim(),
+                    imageUrl: fields.get('imageUrlInput').trim(),
+                    instructions: fields.get('instructionsInput').trim(),
+                    ingredients
+                };
+
+                submitButton.disabled = true;
+                try {
+                    const response = await fetch(recipeForm.action, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(recipe)
+                    });
+                    const result = await response.json().catch(() => null);
+
+                    if (!response.ok || !result?.recipeId) {
+                        throw new Error(result?.error || 'Unable to save the recipe.');
+                    }
+
+                    // Sends user to the recipeDetails page of the recipe they just posted
+                    window.location.assign(`/recipeDetails/${result.recipeId}?source=local`);
+                } catch (error) {
+                    statusMessage.textContent = error.message;
+                    submitButton.disabled = false;
+                }
+            });
         });
     </script>
 

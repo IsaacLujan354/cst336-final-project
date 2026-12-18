@@ -80,17 +80,40 @@ main {
     text-decoration: underline;
 }
 
+#recipeContainer {
+    display: grid;
+    align-self: stretch;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
 .recipeSummary {
     display: flex;
     flex-direction: column;
     align-items: center;
+    border: 2px solid black;
+    border-radius: 5px;
+}
+
+.recipeCardImage {
+    max-width: 200px;
+    height: auto;
+    padding-bottom: 10px;
 }
 
 #recipeInput {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: space-evenly;
     width: 100%;
+}
+
+#inputRow {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+    padding-bottom: 10px;
 }
 
 #nonIngredientBox {
@@ -98,10 +121,14 @@ main {
     flex-direction: column;
     text-align: left;
     width: 40%;
+    padding-right: 16px;
+    box-sizing: border-box;
 }
 
 #instructionsInput {
-    width: 500px;
+    width: 400px;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 #ingredientBox {
@@ -110,12 +137,16 @@ main {
     align-items: center;
     width: 40%;
     border-left: 2px solid black;
+    padding-inline: 16px;
+    box-sizing: border-box;
 }
 
 .ingredientAndMeasurement {
     display: flex;
-    flex-direction: row;
-    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 16px;
     padding-bottom: 20px;
 }
 
@@ -123,12 +154,29 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: 0;
 }
 
 .measurementInput {
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: 0;
+}
+
+.ingredient {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.measurement {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#submitRecipe {
+    width:100px;
+    align-self: center;
 }
 
 .currentPasswordBox {
@@ -143,6 +191,7 @@ footer {
     display: flex;
     flex-direction: column;
     align-items: center;
+    text-align: center;
     width: 100%;
     background-color: rgb(154, 154, 154);
     min-height: 100px;

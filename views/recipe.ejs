@@ -39,8 +39,7 @@
         </header>
 
         <!-- Creating a array that combines the database and API recipes -->
-        <% 
-            const localRecipes = databaseRecipes.map(rows=> ({
+        <% const localRecipes=databaseRecipes.map(rows=> ({
             name: rows[`Recipe Name`],
             category: rows[`Recipe Category`] ?? ''.trim(),
             image: rows[`Image URL`],
@@ -63,15 +62,17 @@
                 <% for (let recipe of recipes) { %>
                     <div class="recipeSummary">
                         <h2>
-                            <a href="<%= recipe.detailsUrl %>"><%= recipe.name %></a>
+                            <a href="<%= recipe.detailsUrl %>">
+                                <%= recipe.name %>
+                            </a>
                         </h2>
 
                         <div class="imagePlaceholder">
                             <% if (recipe.image) { %>
-                                <img src="<%= recipe.image %>" alt="<%= recipe.name %> image">
+                                <img src="<%= recipe.image %>" alt="<%= recipe.name %> image" class="recipeCardImage">
                                 <% } else { %>
                                     <p>No image available</p>
-                                <% } %>
+                                    <% } %>
                         </div>
                     </div>
                     <% } %>
@@ -134,6 +135,7 @@
                     const image = document.createElement("img");
                     image.src = recipe.image;
                     image.alt = recipe.name + " image";
+                    image.className = "recipeCardImage";
                     imageBox.append(image);
                 } else {
                     const placeholder = document.createElement("p");

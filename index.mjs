@@ -576,6 +576,7 @@ app.post('/api/local-recipes', isUserAuthenticated, async (req, res) => {
 app.post('/api/favorites', isUserAuthenticated, async (req, res) => {
     let userID = req.session.userID;
     let recipeId = Number(req.body?.recipeId);
+    let rating = req.body?.rating;
 
     if (
         !Number.isInteger(recipeId) ||
@@ -587,6 +588,39 @@ app.post('/api/favorites', isUserAuthenticated, async (req, res) => {
             successful: false,
             error: 'Invalid recipe ID'
         });
+    }
+
+    if (rating !== undefined && (!Number.isInteger(rating) || rating < 1 || rating > 5)) {
+        return res.status(400).json({
+            successful: false,
+            error: 'Rating has to be an integer between 1 and 5'
+        });
+    }
+
+    try {
+        // Updating the user's rating when submitted
+        if (rating !== undefined) {
+            let [result] = await pool.query(
+                'UPDATE `Favorites & Rated` SET rating = ? WHERE `User Id` = ? AND `Recipe Id` = ?',
+                [rating, userID, recipeId]
+            );
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    successful: false,
+                    error: 'Favorite not found'
+                });
+            }
+
+            return res.json({
+                successful: true,
+                favorited: true,
+                rating
+            });
+        }
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ successful: false });
     }
 
     try {
